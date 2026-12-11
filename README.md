@@ -27,11 +27,11 @@ The bootloader for the 2560 is 8K in the block 3 memory. Because we are using th
 The basic hardware requirements are:
 
 1) Atmega 2560 board with serial USB	- $10 - $15 Chinese suppliers
-2) AVR ISP programmer			- $25 - $30 Amazon
+2) AVR ISP programmer			        - $25 - $30 Amazon
 3) Computer to run Microchip Studio and Terminal Emulator
-4) Microchip Studio 7				- Free download
-5) Tera Term 5					- Free download
-6) USB cables B to A				- $5 Amazon
+4) Microchip Studio 7			    	- Free download
+5) Tera Term 5					        - Free download
+6) USB cables B to A			    	- $5 Amazon
 
 Figure 1 below is a example system with a computer running TeraTerm 5 and connected to the SainSmart 2560 board via USB with the AVR ISP programmer via USB plugged into the 2560 ISP header. Programming the 2560 from the Microchip Studio assembler Hex file will erase all the 2560's flash, so any Forth words or disk files will be erased. In fact, you must run the Format command after a new Hex file is loaded unless that file was saved with an image that has the file structure included.
 
@@ -378,7 +378,7 @@ Utilities
 |FORMAT|( -- )|Format the virtual disk, used only once|
 |?MEM|( --  )|Prints Flash and SRAM memory available| 
 |"S file" RUN|( -- )|Compiled file name at run time RUN calls FEVAL to execute the code in file|
-|"S <file>" SHOW|( -- )|Compiled file name at run time SHOW prints file to terminal|
+|"S file" SHOW|( -- )|Compiled file name at run time SHOW prints file to terminal|
 
 
 
