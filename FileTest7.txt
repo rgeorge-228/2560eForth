@@ -132,8 +132,8 @@
 ;
 ;	Flash memory
 ;	$1F000	Reset and interrupt vectors, NRWW section Byte=3E000
-;	$100	Initial values for system variables Byte=200
-;	$180	Start of eForth code Byte=300
+;	$00000	Initial values for system variables Byte=000
+;	$00100	Start of eForth code Byte=200
 ;	$1F000	Start of BootLoader section NRWW
 ;	$1F100	Start of Flash Write, FP and MFS code routines
 ;	$1FFFF	End of Flash memory (128K words, 256K bytes)
@@ -144,8 +144,8 @@
 ;	Equates and Defs for all code
 ;	TestFile7.txt	RDG	10/20/2026
 ;	Converted some forth words to assembler and clean up
-	Now needs MFSforth.txt compiled after assembler code loaded
-	To define the Value Words used  by assembler V_nnnnn
+;	Now needs MFSforth.txt compiled after assembler code loaded
+;	To define the Value Words used  by assembler V_nnnnn
 ; ===================================================================
 ;
 ;; Version control
@@ -2918,12 +2918,20 @@ F2I16:					;Added for 2560eForth
 ; Check exponent = 127 ? NaN or Inf ? clamp
 ; Need to check for numbers < 1 and set to zero
 ; ------------------------------------------------------------
-        cpi     r17, 0x7F
-        brne    not_special
-        	; clamp to max/min
-        tst     r16                 	; sign?
+        ; r17 = unbiased exponent (signed)
+        cpi     r17, 0x80               ; Inf/NaN (biased exponent 255)
+        breq    big_value
+        tst     r17
+        brpl    not_small               ; exponent >= 0 means |x| >= 1.0
+        clr     r24                     ; |x| < 1.0 -> 0
+        clr     r25
+        rjmp    apply_sign
+not_small:
+        cpi     r17, 15
+        brlo    not_special             ; exponent 0..14 fits in 15 bits
+big_value:
+        tst     r16                     ; |x| >= 32768 -> clamp by sign
         breq    clamp_pos
-        	; negative ? -32768
         ldi     r24, low(-32768)
         ldi     r25, high(-32768)
         rjmp    done_int
@@ -2932,15 +2940,6 @@ clamp_pos:
         ldi     r25, high(32767)
         rjmp    done_int
 not_special:
-; ------------------------------------------------------------
-; Handle exponent = 0 ? denormal ? treat as zero
-; ------------------------------------------------------------
-        tst     r17
-        brne    not_denorm
-        clr     r24
-        clr     r25
-        rjmp    apply_sign
-not_denorm:
 ; ------------------------------------------------------------
 ; Reconstruct mantissa: (1 << 23) | mantissa
 ; mantissa is in r10:r9:r8
@@ -7510,6 +7509,8 @@ SKFP1:				;entry for one argument "A"
 	loadtos			;pop next 2 bytes
 	mov 	r10, tosl
 	mov 	r11, tosh
+	Ldi	Zl, Low(EXITERROR)	;error trap address
+	Ldi	Zh, High(EXITERROR)	;in Z register
 	ret
 
 ; ========================================================================================
@@ -7524,7 +7525,7 @@ SKFP1:				;entry for one argument "A"
 ;			Entering a decimal string (i.e. 3.145975) will convert to 4 byte
 ;			FP on stack
 ;	F2AE	( FP, len -- add len )	convert FP to ASCII at add for length len
-	F2I16	( FP -- n ) Where n is a 16 bit value 7FFF to 8FFF (32565 -32567)
+;	F2I16	( FP -- n ) Where n is a 16 bit value 7FFF to 8FFF (32565 -32567)
 ; ==========================================================================================
 ;	Floating Point Routines	-- Thanks to Igor Voytrnko
 ; ==========================================================================================
